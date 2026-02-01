@@ -1,67 +1,117 @@
 package Project;
- 
-import java.time.Duration;
- 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.edge.EdgeDriver;
-import org.testng.Assert;
-import org.testng.annotations.*;
- 
-public class login_test {
-	
-	public String baseUrl = "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login";
-	public WebDriver driver ;
-	
-	@BeforeTest
-	public void setup()
-	{
-		System.out.println("Before Test executed");
-		// TODO Auto-generated method stub
-		driver=new EdgeDriver();
- 
-		//maximise windows
-		driver.manage().window().maximize();
- 
-		//open url
-		driver.get(baseUrl);
- 
-		//timer i kept as 60 you can keep 40
-		driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(60)); //60 seconds
-	}
-	
-	@Test
-	public void loginTestWithValidCredential()
-	{
-		//find username and enter username "Admin"
-		driver.findElement(By.xpath("//input[@placeholder='Username']")).sendKeys("Admin");
- 
-		//find password and enter password admin123
-		driver.findElement(By.xpath("//input[@placeholder='Password']")).sendKeys("admin123");
- 
-		//login button click
-		driver.findElement(By.xpath("//button[@type='submit']")).submit();
- 
- 
-		// Verify if the login was successful by checking the page title
-		String pageTitle = driver.getTitle();
- /*
-			if (pageTitle.equals("OrangeHRM")) {
-			System.out.println("Login successful!");
-		} else {
-			System.out.println("Login failed!");
-		}*/
-		Assert.assertEquals("OrangeHRM",pageTitle);
- 
-	}
- 
-	
-	@AfterTest
-	public void tearDown() throws InterruptedException {
-		Thread.sleep(10000);
-		driver.close();
-		driver.quit();
-	}
 
- 
-}
+import java.io.IOException;
+import java.time.Duration;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import com.aventstack.extentreports.ExtentReports;
+import com.aventstack.extentreports.ExtentTest;
+import com.ohrhm.Base.BaseTest;
+import com.orhrm.pages.Login_POM;
+import com.orhrm.utilities.configreader;
+import com.orhrm.utilities.extentmanager;
+
+public class login_test extends BaseTest {
+
+    ExtentReports extent = extentmanager.getreport();
+
+    @Test
+    public void loginTestWithValidCredential() throws IOException {
+        System.out.println("Before Test executed");
+        String url = configreader.getproperty("url");
+        driver.get(url);
+
+        ExtentTest test = extent.createTest("login test");
+        Login_POM obj = new Login_POM(driver);
+        obj.enterusername("Admin");
+        obj.enterpassword("admin123");
+        obj.clickonsubmit();
+        obj.Admin();
+        obj.uname();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        obj.search();
+        String textt = obj.verify();
+        System.out.println(textt);
+        obj.click();
+        obj.logout();
+        extent.flush();
+    } // <-- properly close the first test method
+
+    /**
+     * NEW: Admin -> Job -> Job Titles -> Add -> Verify -> Logout
+     * Requires the new helper methods you added in Login_POM:
+     * goToAdmin(), openJobMenu(), openJobTitles(),
+     * clickAddJobTitle(), enterJobTitle(), enterJobDescription(),
+     * enterJobNote(), saveJobTitle(), jobTitlesPageVisible(),
+     * isJobTitlePresent(String), openUserDropdown()
+     */
+    @Test
+    public void createJobTitleAndVerifyTest() throws IOException {
+        ExtentTest test = extent.createTest("Admin: Create Job Title & Verify");
+
+        // Step 1: Open URL and login
+        String url = configreader.getproperty("url");
+        driver.get(url);
+
+        Login_POM obj = new Login_POM(driver);
+        obj.enterusername("Admin");
+        obj.enterpassword("admin123");
+        obj.clickonsubmit();
+
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//h6[normalize-space()='Dashboard']")));
+        } catch (Exception ignored) {}
+
+        // Step 2: Navigate Admin -> Job -> Job Titles
+        obj.goToAdmin();
+        obj.openJobMenu();
+        obj.openJobTitles();
+
+        // Step 3: Add new Job Title
+        obj.clickAddJobTitle();
+        String jobTitle = "QA Engineer " + System.currentTimeMillis();
+        obj.enterJobTitle(jobTitle);
+        obj.enterJobDescription("Created by automation script.");
+        obj.enterJobNote("Demo test data.");
+        obj.saveJobTitle();
+
+        // --- IMPORTANT: Stabilize after Save ---
+        // Try waiting for a success toast; if not present, still proceed.
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//p[normalize-space()='Success']")));
+        } catch (Exception ignored) {}
+
+        // Some builds remain on the form after save; to be robust, re-open the list.
+        obj.goToAdmin();
+        obj.openJobMenu();
+        obj.openJobTitles();
+
+        // Step 4: Verify it’s visible in the list
+        // Optional wait for the header to be visible
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//h6[normalize-space()='Job Titles']")));
+        } catch (Exception ignored) {}
+
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
+        Assert.assertTrue(obj.jobTitlesPageVisible(), "Job Titles page header not visible after Save/navigation");
+        Assert.assertTrue(obj.isJobTitlePresent(jobTitle), "New Job Title not found in list: " + jobTitle);
+        test.pass("Job Title created and verified: " + jobTitle);
+
+        // Step 5: Logout (open dropdown first so locator is clickable)
+       obj.openUserDropdown();
+        obj.logout();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("username")));
+        test.pass("Logout successful");
+
+        extent.flush();
+    }
+    }

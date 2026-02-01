@@ -12,7 +12,7 @@ public class extentmanager {
 		if(extent==null)
 		{
 			 extent=new ExtentReports();
-	  		ExtentSparkReporter spark=new ExtentSparkReporter(projectpath+"\\jan28th_Report.html");
+	  		ExtentSparkReporter spark=new ExtentSparkReporter(projectpath+"\\orangeHRM.html");
 	  		extent.attachReporter(spark);
 		}
 		return extent;
