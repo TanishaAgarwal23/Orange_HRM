@@ -8,11 +8,11 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
 import com.ohrhm.Base.BaseTest;
 import com.orhrm.pages.Login_POM;
+import com.orhrm.utilities.Screenshotutil;
 import com.orhrm.utilities.configreader;
 import com.orhrm.utilities.extentmanager;
 
@@ -39,6 +39,12 @@ public class login_test extends BaseTest {
         System.out.println(textt);
         obj.click();
         obj.logout();
+        
+        String ss = Screenshotutil.capturescreenshot(driver);
+        
+        test.pass("Test passed").addScreenCaptureFromPath(ss);
+        
+        
         extent.flush();
     } // <-- properly close the first test method
 
@@ -110,8 +116,13 @@ public class login_test extends BaseTest {
        obj.openUserDropdown();
         obj.logout();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("username")));
-        test.pass("Logout successful");
-
+      //  test.pass("Logout successful");
+       
+        String ss = Screenshotutil.capturescreenshot(driver);
+        test.pass("Test passed").addScreenCaptureFromPath(ss);
+        
+  
         extent.flush();
+        
     }
     }
