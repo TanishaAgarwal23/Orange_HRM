@@ -1,49 +1,117 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
- 
-  <groupId>OrangeHRMProject</groupId>
+
+  <groupId>com.orhrm</groupId>
   <artifactId>OrangeHRMProject</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <packaging>jar</packaging>
- 
   <name>OrangeHRMProject</name>
-  <url>http://maven.apache.org</url>
- 
+  <description>Selenium + TestNG + ExtentReports for OrangeHRM</description>
+
+  <!-- Set consistent Java & encoding -->
   <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!-- Centralized versions -->
+    <selenium.version>4.18.1</selenium.version>
+    <testng.version>7.9.0</testng.version>
+    <extentreports.version>5.1.1</extentreports.version>
+    <commonsio.version>2.15.1</commonsio.version>
+    <wdm.version>5.7.0</wdm.version>
+    <surefire.version>3.2.5</surefire.version>
   </properties>
- 
+
   <dependencies>
+    <!-- Your internal/shared library -->
+   
+
+    <!-- Selenium -->
     <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
-      <version>3.8.1</version>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+
+    <!-- TestNG -->
+    <dependency>
+      <groupId>org.testng</groupId>
+      <artifactId>testng</artifactId>
+      <version>${testng.version}</version>
       <scope>test</scope>
     </dependency>
-    
-    <!-- Source: https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-java -->
-<dependency>
-    <groupId>org.seleniumhq.selenium</groupId>
-    <artifactId>selenium-java</artifactId>
-    <version>4.40.0</version>
-    <scope>compile</scope>
-</dependency>
-    <!-- Source: https://mvnrepository.com/artifact/org.testng/testng -->
-<dependency>
-    <groupId>org.testng</groupId>
-    <artifactId>testng</artifactId>
-    <version>7.12.0</version>
-    <scope>test</scope>
-</dependency>
 
+    <!-- ExtentReports (Spark reporter) -->
+    <dependency>
+      <groupId>com.aventstack</groupId>
+      <artifactId>extentreports</artifactId>
+      <version>${extentreports.version}</version>
+    </dependency>
 
-  	<dependency>
-  		<groupId>com.testing</groupId>
-  		<artifactId>Mavetest</artifactId>
-  		<version>0.0.1-SNAPSHOT</version>
-  	</dependency>
+    <!-- Apache Commons IO (e.g., FileUtils for screenshots) -->
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
+      <version>${commonsio.version}</version>
+    </dependency>
+
+    <!-- WebDriverManager (driver binaries) -->
+    <dependency>
+      <groupId>io.github.bonigarcia</groupId>
+      <artifactId>webdrivermanager</artifactId>
+      <version>${wdm.version}</version>
+    </dependency>
+    <!-- TestNG without test scope -->
+<dependency>
+  <groupId>org.testng</groupId>
+  <artifactId>testng</artifactId>
+  <version>7.9.0</version>
+  <!-- remove <scope>test</scope> -->
+</dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Compile with Java 17 -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <release>17</release>
+          <compilerArgs>
+            <arg>-Xlint:deprecation</arg>
+            <arg>-Xlint:unchecked</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+
+      <!-- Run TestNG via Surefire; pick up testng.xml; set default browser -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+        <configuration>
+          <!-- If you have a testng.xml in project root or under src/test/resources -->
+          <suiteXmlFiles>
+            <suiteXmlFile>src/test/resources/testing.xml</suiteXmlFile>
+          </suiteXmlFiles>
+
+          <!-- Default system properties for your tests -->
+          <systemPropertyVariables>
+            <browser>chrome</browser>
+          </systemPropertyVariables>
+
+          <!-- Useful in parallel runs / CI -->
+          <argLine>-Xmx1024m -Dfile.encoding=UTF-8</argLine>
+          <trimStackTrace>true</trimStackTrace>
+          <failIfNoTests>false</failIfNoTests>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>
- 
- 

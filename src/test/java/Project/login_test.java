@@ -8,6 +8,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
 import com.ohrhm.Base.BaseTest;
@@ -15,6 +16,7 @@ import com.orhrm.pages.Login_POM;
 import com.orhrm.utilities.Screenshotutil;
 import com.orhrm.utilities.configreader;
 import com.orhrm.utilities.extentmanager;
+
 
 public class login_test extends BaseTest {
 
@@ -46,16 +48,9 @@ public class login_test extends BaseTest {
         
         
         extent.flush();
-    } // <-- properly close the first test method
+    } 
 
-    /**
-     * NEW: Admin -> Job -> Job Titles -> Add -> Verify -> Logout
-     * Requires the new helper methods you added in Login_POM:
-     * goToAdmin(), openJobMenu(), openJobTitles(),
-     * clickAddJobTitle(), enterJobTitle(), enterJobDescription(),
-     * enterJobNote(), saveJobTitle(), jobTitlesPageVisible(),
-     * isJobTitlePresent(String), openUserDropdown()
-     */
+  
     @Test
     public void createJobTitleAndVerifyTest() throws IOException {
         ExtentTest test = extent.createTest("Admin: Create Job Title & Verify");
