@@ -6,6 +6,7 @@
       <class name="Project.login_test">
         <methods>
           <include name="afterMethod"/>
+          <include name="loginTestWithValidCredential"/>
           <include name="createJobTitleAndVerifyTest"/>
           <include name="beforeMethod"/>
         </methods>

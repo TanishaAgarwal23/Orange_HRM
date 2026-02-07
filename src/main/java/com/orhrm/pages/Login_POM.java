@@ -19,6 +19,7 @@ public class Login_POM {
 	By verify = By.xpath("//*[@id=\"app\"]/div[1]/div[2]/div[2]/div/div[2]/div[2]/div/span");
 	By name = By.xpath("//*[@id=\"app\"]/div[1]/div[1]/header/div[1]/div[3]/ul/li/span");
 	By logout = By.xpath("//*[@id=\"app\"]/div[1]/div[1]/header/div[1]/div[3]/ul/li/ul/li[4]/a");
+ 
 
 By adminMenuText = By.xpath("//span[normalize-space()='Admin']");
 By jobMenuText   = By.xpath("//span[normalize-space()='Job']");
@@ -131,6 +132,6 @@ public boolean jobTitlesPageVisible() {
 public void openUserDropdown() {
     driver.findElement(userDropdown).click();
 }
-
+		
 
 }
